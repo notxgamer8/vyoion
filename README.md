@@ -1,33 +1,55 @@
 # vyoiōn portable healthcare companion
 
-vyoiōn is a portable Windows app by INCENDO for explaining health information and medical reports in plain language. It runs in your browser and uses your Gemini API key for cloud responses.
+vyoiōn is a portable Windows app by INCENDO that explains health information and medical reports in plain language. It runs in your browser and connects to Google Gemini using either your own API key or a separately configured shared service.
 
-## Start on Windows
+## Start the app on Windows
 
 1. Download or unzip the project folder.
 2. Double-click `start-vyoion.bat`.
-3. Keep the PowerShell window open while using vyoiōn. Closing it stops the local app server.
+3. Leave the PowerShell window open while using the app. Closing it stops the local app server.
+4. Keep an internet connection available for cloud responses.
 
-No separate Python, Node.js, or app installer is needed for personal API-key mode. The launcher uses Windows PowerShell and opens the app in your default browser. Use a current browser and an internet connection for cloud features.
+Personal-key mode needs no separate Python, Node.js, or app installer. The launcher uses Windows PowerShell and opens vyoiōn in your default browser.
 
 ## Set up your own Gemini API key
 
-Each person using a downloaded copy needs a Gemini API key from their own Google AI Studio account. The repository does not provide a key.
+Each user should use a key from their own Google AI Studio account. vyoiōn does not include a shared or public key.
 
-1. Create or copy a key from [Google AI Studio](https://aistudio.google.com/app/apikey). Review the current account, usage, and billing limits there.
-2. Start vyoiōn and select **API key** in the bottom bar, or open **Settings**.
-3. Paste your key and select **Save and verify**. A successful verification makes the cloud features ready.
-4. On later launches, vyoiōn automatically selects your saved key. To switch keys, open **API key** and choose one under **Saved API keys**. Add another key to keep both available, or choose **Forget selected** to remove one from this PC.
+1. Create a key in [Google AI Studio](https://aistudio.google.com/app/apikey). Check the account's current access, usage limits, and any billing settings there.
+2. Start vyoiōn, then choose **API key** in the app's bottom bar or open **Settings**.
+3. Paste your key and choose **Save and verify**.
+4. After verification, vyoiōn saves the key on this computer and selects it automatically on later launches.
+5. To add or switch keys, open **API key** and use **Saved API keys**. Choose **Forget selected** to remove a saved key from this computer.
 
-Keys are saved in `redist/api-keys.json` on that PC so you do not have to enter them every time. This is a plain-text local file, excluded from GitHub. Keep the computer and folder private, and do not put this file or `redist/api-key.txt` in a Git commit, screenshot, shared zip, or public upload. A new clone or another PC has no saved key; its user must set up their own. The older `redist/api-key.txt` file is imported locally if present.
+### Where your key is stored
 
-If Settings says **Shared cloud access**, this copy has `redist/api-endpoint.txt` configured and uses its owner's hosted service instead of a personal key. To use your own key, remove that endpoint file and restart vyoiōn. Shared-service requests use the service owner's provider account and limits; do not publish a shared endpoint unless you intend to operate that service.
+Saved keys are kept in `redist/api-keys.json` on this computer. This is a plain-text local file, so anyone who can read that file can use its keys. It is excluded by `.gitignore`, but never add it to GitHub, email it, put it in a screenshot, or include it in a client download. A fresh clone has no saved key; each user sets up their own.
 
-If verification fails, check that the key is complete and active in your AI Studio account, that the required Gemini API is available to its project, and that your account has remaining quota. You can remove a bad saved key in Settings and save a replacement.
+The older `redist/api-key.txt` file is imported locally if present. Do not commit it either. If you move your folder to another PC, remove these local key files before creating a public zip. The new user then enters their own key in the app.
 
-## What vyoiōn can do
+If you need a different or replacement key, create it in your own AI Studio account and save it in vyoiōn. If a key has appeared in a commit, screenshot, chat, or other shared place, revoke it and create a replacement; deleting the visible text alone does not make an exposed key safe again.
 
+### Shared-service mode
+
+If Settings says **Shared cloud access**, this copy has `redist/api-endpoint.txt` configured and uses a separately operated cloud service instead of a personal key. The service operator pays for and manages that provider account and its limits. For a public GitHub download where each user supplies a personal key, do not include this endpoint file. Shared-service deployment details are in [`cloudflare/worker/README.md`](cloudflare/worker/README.md).
+
+## If GitHub blocks a push for a secret
+
+Do not bypass the warning or push the key. Revoke any real exposed key first. Remove it from the file and from every commit GitHub lists; changing only the newest README does not remove an older copy from Git history. GitHub's [push-protection instructions](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/work-with-leak-prevention/push-protection-on-the-command-line) explain how to amend the latest commit or edit an earlier commit and retry the push.
+
+Before committing, review `git status` and the staged changes. If a local key or endpoint file was tracked before the ignore rule was added, remove it from Git tracking while keeping the local file:
+
+```powershell
+git rm --cached --ignore-unmatch redist/api-keys.json redist/api-key.txt redist/api-endpoint.txt
+```
+
+Then commit the removal and check the GitHub push-protection report again. Never place keys in source files, documentation, commit messages, or screenshots.
+
+## Features
+
+- Dark glass styling by default, with a light-mode switch.
 - Text, voice, and video conversations, with a selectable thinking level for text replies.
+- Named recent chats. Chats stay in the current tab by default; opt in under Settings to save text and card history in this browser on this computer.
 - PDF and image uploads for medical-report explanations.
 - Optional camera preview and live video conversation.
 - Weather, local-time, and place cards when relevant to a request.
@@ -35,14 +57,6 @@ If verification fails, check that the key is complete and active in your AI Stud
 
 ## Privacy and healthcare
 
-Messages and selected report files are sent to the configured cloud service when you submit them. Live voice sends microphone audio while connected; live video can send camera frames while connected. The app keeps chat history in memory for the current browser session and does not save it to this project folder. Avoid sharing information you do not want processed by the configured service.
+When you submit a message or report, it is sent to the configured cloud provider. Live voice sends microphone audio while connected. Live video can send camera frames while connected. By default, chat text and cards stay in the current tab and clear when it closes. If you enable **Save chats on this device**, text and card history is stored in this browser on this computer until you turn that setting off. Uploaded file contents are not saved with chat history; reattach a report after reopening a chat. Avoid sending information you do not want processed by the configured service.
 
-vyoiōn provides educational explanations and is not a substitute for emergency care. Seek urgent help for severe or sudden symptoms.
-
-## Optional shared cloud service
-
-The Cloudflare Worker is an optional deployment for teams that want to operate a shared service. It keeps the provider key as a Cloudflare secret; clients using that endpoint do not enter personal keys. Deployment instructions and limits are in [`cloudflare/worker/README.md`](cloudflare/worker/README.md). For a GitHub download where each client supplies their own key, do not include `redist/api-endpoint.txt`.
-
-## Repository safety
-
-Never put an API key, access token, or other credential in source files, documentation, commit messages, or screenshots. `.gitignore` excludes local key files, but still review `git status` and the changes being committed before pushing. If a key has been shared or committed, revoke it in Google AI Studio and create a replacement; deleting it from the latest file alone does not remove it from older commits.
+vyoiōn provides educational explanations; it does not diagnose or replace emergency care. Seek urgent help for severe or sudden symptoms.
